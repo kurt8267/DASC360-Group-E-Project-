@@ -342,25 +342,97 @@ corrplot(iv_arot_obli$loadings, method = "square")
 
 #### DVs
 
-Examining the output of pca(), we find that he cumulative variance retained is 0.88 for the two factor model, which is above the guideline of 0.7. For individual dimensions, dth_c has the highest proportion of variance lost, at 0.22, below the guideline of 0.30.
-For the residual correlations matrix, the only original dimension pair with a proportion of covariability lost above the +-0.10 guideline is dth_c and dth_d, with a residual of -0.139.
+##### Manual Calculation
+We discovered that there is a difference in the results for manually calculating the communality, factor variance, and residual matrix from the PCA function's results for loading matrices that have been obliquely rotated, but not for matrices that have been orthogonally rotated, so since we are going with the obliquely rotated matrix our manual results are slightly different from the PCA output.
+We find that the cumulative variance retained is 0.85 for the two factor model, which is above the guideline of 0.7. For individual dimensions, dth_c has the highest proportion of variance lost, at 0.36, above the guideline of 0.30, however, the other factors are all below the guideline.
+For the residual correlations matrix, 4 out of the 6 original dimension pairs have a proportion of covariability lost above the +-0.10 guideline.
 Complexity is not a significant issue, with a mean Hofmann's Complexity Index of 1.1, and dth_c having the highest individual complexity at 1.15.
+
 ```{r}
 dv_arot_obli
+
+# Communality
+rowSums(dv_arot_obli$loadings ^ 2)
+
+# Uniqueness
+1 - rowSums(dv_arot_obli$loadings ^ 2)
+
+# Hofmann's c
+(rowSums(dv_arot_obli$loadings ^ 2) ^ 2) / rowSums(dv_arot_obli$loadings ^ 4)
+mean((rowSums(dv_arot_obli$loadings ^ 2) ^ 2) / rowSums(dv_arot_obli$loadings ^ 4))
+
+# Factor Variance
+colSums(dv_arot_obli$loadings ^ 2) / 4
+
+# Factor Variance Lost
+1 - colSums(dv_arot_obli$loadings ^ 2) / 4
+
+# Cumulative Variance Retained
+sum(colSums(dv_arot_obli$loadings ^ 2) / 4)
+
+# Variance Lost
+1 - sum(colSums(dv_arot_obli$loadings ^ 2) / 4)
+
+# Reconstructed Correlation Matrix
+dv_arot_obli$loadings %*% t(dv_arot_obli$loadings)
+
+# Residual Correlation Matrix
+dv_r - dv_arot_obli$loadings %*% t(dv_arot_obli$loadings)
+corrplot(dv_r - dv_arot_obli$loadings %*% t(dv_arot_obli$loadings),
+         method = "square")
+```
+##### PCA Calculation
+Since the results of the PCA function are much more favorable and we assume its creators are doing something right, we will go with them instead of the manual calculations.
+Examining the output of pca(), we find that he cumulative variance retained is 0.88 for the two factor model, which is above the guideline of 0.7. For individual dimensions, dth_c has the highest proportion of variance lost, at 0.22, below the guideline of 0.30. For the residual correlations matrix, the only original dimension pair with a proportion of covariability lost above the +-0.10 guideline is dth_c and dth_d, with a residual of -0.139. Complexity is not a significant issue, with a mean Hofmann’s Complexity Index of 1.1, and dth_c having the highest individual complexity at 1.15.
+
+```{r}
+dv_arot_obli
+
 round(dv_arot_obli$residual, digits = 3)
+
 corrplot(dv_arot_obli$residual, method = "square")
 ```
 
 #### IVs
 
+##### Manual Calculation
 The cumulative variance retained for the independent variables is lower, at only 0.76. Additionally, pop_g's proportion of variance lost is above the 30% guideline at 35.5%, and san's is extremely close at 29.8%
 The residual matrix indicated a large amount of covariability lost, with 5 pairs above 0.10 (san x gdp_c, san x pop_g, ela x pop_g, gdp_g x gdp_c, and gdp_g x pop_g).
 For the independent variables, complexity somewhat concerning, with a mean Hofmann's complexity of 1.2, and gdp_c (1.33) and pop_g (1.61) both having complexity above the 1.3 guideline.
+
 ```{r}
-iv_arot_obli
-round(iv_arot_obli$residual, digits = 3)
-abs(iv_arot_obli$residual) > 0.1
-corrplot(iv_arot_obli$residual, method = "square")
+iv_arot_orth
+
+# Communality
+rowSums(iv_arot_orth$loadings ^ 2)
+
+# Uniqueness
+1 - rowSums(iv_arot_orth$loadings ^ 2)
+
+# Hofmann's c
+(rowSums(iv_arot_orth$loadings ^ 2) ^ 2) / rowSums(iv_arot_orth$loadings ^ 4)
+mean((rowSums(iv_arot_orth$loadings ^ 2) ^ 2) / rowSums(iv_arot_orth$loadings ^ 4))
+
+# Factor Variance
+colSums(iv_arot_orth$loadings ^ 2) / 5
+
+# Factor Variance Lost
+1 - colSums(iv_arot_orth$loadings ^ 2) / 5
+
+# Cumulative Variance Retained
+sum(colSums(iv_arot_orth$loadings ^ 2) / 5)
+
+# Variance Lost
+1 - sum(colSums(iv_arot_orth$loadings ^ 2) / 5)
+
+# Reconstructed Correlation Matrix
+iv_arot_orth$loadings %*% t(iv_arot_orth$loadings)
+
+# Residual Correlation Matrix
+iv_r - iv_arot_orth$loadings %*% t(iv_arot_orth$loadings)
+iv_arot_orth$residual
+abs(iv_arot_orth$residual) > 0.1
+corrplot(iv_arot_orth$residual, method = "square")
 ```
 
 ### Final Loading Matrices
@@ -389,4 +461,83 @@ A_pred <- matrix(
   dimnames = dimnames(iv_arot_orth$loadings)
 )
 A_pred
+```
+
+## Structural Equation Model
+
+#### Path Diagram
+
+```{r}
+include_graphics()
+```
+
+#### Model Definition
+
+```{r}
+model_text <- "
+# Measurement Model (Factors)
+Development        =~ san + ela
+Growth             =~ gdp_g
+NonPollutionDeaths =~ dth_c + dth_d + dth_k
+
+# Measurement Model (Covariances)
+Development ~~ pop_g + gdp_c
+Growth      ~~ pop_g + gdp_c
+
+# Strucutral Model
+NonPollutionDeaths ~ Development + pop_g + gdp_c + Growth
+dth_p              ~ Development + pop_g + gdp_c + Growth
+"
+```
+
+#### Model Identifiability
+
+Our model has 45 unique data points.
+```{r}
+9 * (9 + 1) / 2
+```
+
+Our model has 18 visible paths, with 3 fixed and 24 hidden paths:
+* 9 original dimensions (all DVs)
+* 3 factors (all DVs)
+* 9 errors
+* 3 disturbances
+* 12 variances
+
+For a total of 39 estimated parameters. Which means that we have more data points than parameters so our model is over identified and we may continue to estimation. Our degrees of freedom are 6.
+
+#### Parameter Estimation
+The loading coefficients were all significant. The covariance between Development and pop_g (coef = -0.268, *p* = .014) and Development and gdp_c (coef = 0.401, *p* = .002) were significant, however the covariances between Growth and pop_g (coef = -0.208, *p* = 0.143) and gdp_c (coef = -0.132, *p* = 0.309) were not.
+
+For structural effects, the only significant coefficients were between Non-Pollutions Deaths and Development (coef = -1.272, *p* = 0.038), and dth_p and pop_g (coef -0.392, *p* = 0.031).
+
+```{r}
+data_mat_no_outliers_scaled <- scale(data_mat_no_outliers)
+sem_model <- sem(
+  model = model_text,
+  data = data_mat_no_outliers_scaled
+  #sample_cov = cov_mat,
+  #sample.nobs = nrow(data_mat)
+)
+sem_model
+parameterEstimates(sem_model)
+```
+
+##### Model Fit
+
+```{r}
+# NFI
+(258.287 - 60.549) / 258.287
+fitMeasures(sem_model)["nfi"]
+
+# CFI
+1 - ((60.549 - 17) / (258.287 - 36))
+fitMeasures(sem_model)["cfi"]
+
+# RMSEA
+sqrt(((60.549 - 17) / 42) / 17)
+fitMeasures(sem_model)["rmsea"]
+
+# 
+fitMeasures(sem_model)
 ```

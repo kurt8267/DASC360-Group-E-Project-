@@ -1,1 +1,1 @@
-Feature branch to complete problem 3 for the [DAT assignment](https://stthomas.instructure.com/courses/88483/assignments/1356630).
+Branch for the [SEM assignment](https://stthomas.instructure.com/courses/88483/pages/12-slash-8-exploring-structures-for-group-projects?module_item_id=4257428).

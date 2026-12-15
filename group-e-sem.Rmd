@@ -468,7 +468,8 @@ A_pred
 #### Path Diagram
 
 ```{r}
-include_graphics()
+include_graphics("Theorized.drawio.png")
+include_graphics("Estimated.drawio.png")
 ```
 
 #### Model Definition
